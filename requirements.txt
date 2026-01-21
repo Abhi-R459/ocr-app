@@ -1,0 +1,6 @@
+streamlit
+pytesseract
+pillow
+pdf2image
+ocrmypdf
+python-docx
