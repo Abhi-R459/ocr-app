@@ -47,11 +47,6 @@ with left:
         accept_multiple_files=True
     )
     process_btn = st.button("Start OCR", use_container_width=True)
-
-# --------------------------------------------------
-# RIGHT PANEL PLACEHOLDER
-# --------------------------------------------------
-with right:
     st.subheader("Extracted Text")
     viewer_placeholder = st.empty()
 
@@ -76,7 +71,7 @@ if process_btn and uploaded_files:
     safe_text = html.escape(final_text)
 
     # --------------------------------------------------
-    # ISOLATED HTML VIEWER (THE FIX)
+    # ISOLATED HTML VIEWER
     # --------------------------------------------------
     viewer_html = f"""
 <!DOCTYPE html>
@@ -115,9 +110,6 @@ body {{
     padding: 4px 8px;
     font-size: 12px;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
 }}
 
 #copyBtn:hover {{
@@ -152,30 +144,11 @@ body {{
     line-height: 1.45;
     font-size: 13px;
 }}
-
-/* ---- DARK SCROLLBAR ---- */
-#textBox::-webkit-scrollbar {{
-    width: 8px;
-}}
-
-#textBox::-webkit-scrollbar-track {{
-    background: #161b22;
-}}
-
-#textBox::-webkit-scrollbar-thumb {{
-    background-color: #30363d;
-    border-radius: 8px;
-}}
-
-#textBox::-webkit-scrollbar-thumb:hover {{
-    background-color: #484f58;
-}}
 </style>
 </head>
 
 <body>
 <div id="container">
-
     <div id="header">
         <button id="copyBtn" onclick="
             navigator.clipboard.writeText(
@@ -190,9 +163,7 @@ body {{
     </div>
 
     <div id="toast">Copied</div>
-
     <pre id="textBox">{safe_text}</pre>
-
 </div>
 </body>
 </html>
@@ -205,25 +176,36 @@ body {{
     )
 
     # --------------------------------------------------
-    # DOWNLOADS
+    # COMPACT DOWNLOAD BUTTONS
     # --------------------------------------------------
-    col1, col2 = st.columns(2)
+    st.markdown("<br>", unsafe_allow_html=True)
 
-    with col1:
-        st.download_button(
-            "Download TXT",
-            final_text,
-            file_name="ocr_output.txt"
-        )
+    _, center, _ = st.columns([3, 2, 3])
 
-    with col2:
-        with tempfile.NamedTemporaryFile(delete=False, suffix=".docx") as docx_tmp:
-            save_docx(final_text, docx_tmp.name)
+    with center:
+        b1, b2 = st.columns(2)
+
+        with b1:
             st.download_button(
-                "Download DOCX",
-                open(docx_tmp.name, "rb"),
-                file_name="ocr_output.docx"
+                "Download TXT",
+                final_text,
+                file_name="ocr_output.txt",
+                use_container_width=True
             )
+
+        with b2:
+            try:
+                with tempfile.NamedTemporaryFile(delete=False, suffix=".docx") as docx_tmp:
+                    save_docx(final_text, docx_tmp.name)
+
+                    st.download_button(
+                        "Download DOCX",
+                        open(docx_tmp.name, "rb"),
+                        file_name="ocr_output.docx",
+                        use_container_width=True
+                    )
+            except Exception:
+                st.error("DOCX generation failed.")
 
 elif process_btn:
     st.warning("Please upload at least one PDF.")
